@@ -125,7 +125,7 @@ export async function POST(req) {
     }
 
     const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY?.trim();
-    const model = process.env.OPENROUTER_MODEL?.trim() || "openai/gpt-4o-mini";
+    const model = process.env.OPENROUTER_MODEL?.trim() || "google/gemini-2.5-flash";
 
     if (!OPENROUTER_KEY) {
       return NextResponse.json(
@@ -171,11 +171,7 @@ Rules:
       max_tokens: 1500,
     };
 
-    let resp = await callOpenRouter(model, payload, OPENROUTER_KEY, 25000);
-    if (resp.status === 404 && model !== "openrouter/auto") {
-      console.warn(`OpenRouter model "${model}" returned 404; falling back to openrouter/auto`);
-      resp = await callOpenRouter("openrouter/auto", payload, OPENROUTER_KEY, 25000);
-    }
+    const resp = await callOpenRouter(model, payload, OPENROUTER_KEY, 120000);
     const rawText = await resp.text().catch(() => "");
     const parsed = tryParseJSONLoose(rawText);
 
@@ -186,7 +182,7 @@ Rules:
           error: "OpenRouter service error",
           upstreamError: rawText || `OpenRouter error ${resp.status}`,
         },
-        { status: resp.status === 404 ? 502 : resp.status || 502 }
+        { status: resp.status || 502 }
       );
     }
 

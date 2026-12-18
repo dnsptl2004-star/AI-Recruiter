@@ -280,21 +280,9 @@ export default function QuestionList({ formdata, onCreateLink }) {
           const fileName = `${user.id}/${interview_id}/${formdata.resume.name}`;
           console.log("Uploading resume to:", fileName);
           
-          const uploadPromise = supabase.storage
+          const { data: uploadData, error: uploadError } = await supabase.storage
             .from('resumes')
-            .upload(fileName, formdata.resume, {
-              upsert: true,
-              contentType: formdata.resume.type || 'application/pdf',
-            });
-
-          const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("Resume upload timed out after 15s")), 15000)
-          );
-
-          const { data: uploadData, error: uploadError } = await Promise.race([
-            uploadPromise,
-            timeoutPromise,
-          ]);
+            .upload(fileName, formdata.resume);
 
           console.log("Resume upload result:", { uploadData, uploadError });
 
